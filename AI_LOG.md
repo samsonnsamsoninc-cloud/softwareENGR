@@ -290,6 +290,51 @@ The faulty version failed one zero-budget test while 16 tests passed.
 After restoring the correct condition, all 17 tests passed with
 99 percent total coverage.
 
+# IAP M7 — Documented Refactor
+
+## Prompt Given to the AI
+
+Review the Engineering Project Component and Budget Tracker after M6.
+Identify a genuine structural code smell, recommend a behavior-preserving
+refactor, and help document the before-and-after test evidence. The M6
+test suite must remain unchanged and pass before and after the refactor.
+
+## AI Suggestion
+
+The AI identified that `app.main()` had multiple responsibilities. It
+parsed arguments, dispatched commands, accessed the repository, handled
+errors, and formatted output.
+
+The AI recommended extracting the create and list behavior into separate
+command-handler functions while leaving `main()` as a small coordinator.
+
+## Changes Accepted
+
+- Added `handle_create_command()`.
+- Added `handle_list_command()`.
+- Simplified `main()` to dispatch commands.
+- Did not modify `test_app.py`.
+- Preserved before-and-after test and coverage output.
+- Recorded SHA-256 hashes proving the test file remained unchanged.
+- Added a written refactor note and saved the complete diff.
+
+## Diff Summary
+
+- Refactored `app.py`.
+- Added `docs/m7/M7_REFACTOR_DIFF.txt`.
+- Added `docs/m7/M7_BEFORE_TEST_OUTPUT.txt`.
+- Added `docs/m7/M7_AFTER_TEST_OUTPUT.txt`.
+- Added before-and-after test-file hashes.
+- Added `docs/m7/M7_REFACTOR_NOTE.md`.
+- Updated `AI_LOG.md`.
+
+## Verification
+
+The same 17 tests passed before and after the refactor. The test-file
+hashes matched, confirming that the test suite was unchanged. Application
+behavior and command-line output were preserved.
+
+
 # IAP M8 — Structured Logging and Runbook Prompt-and-Diff Log
 
 ## AI Tool
@@ -304,30 +349,37 @@ The attached assignment called for machine-parseable structured logs, an
 identifier that follows one operation across log lines, an operator-facing
 runbook, sample log lines, the repository URL, and this prompt-and-diff log.
 
-## AI Approach and Changes
+## AI Suggestion
 
-- `app.py` adds JSON Lines events to standard error. One UUID follows each
-  parsed `create` or `list` command from its start event to its success or
-  handled failure event. All events share the same seven fields. Normal CLI
-  output stays on standard output. JSON syntax errors now get a structured
-  failure event and a readable error with exit code 1 on both commands.
-- `test_app.py` checks JSON parsing, the field set, the UTC timestamp, the
-  operation ID, different IDs across commands, and success and malformed
-  data outcomes. The malformed-file test checks that the input stays intact.
-- `docs/m8/RUNBOOK.md` starts with saved projects failing to display and
-  documents how to confirm the syntax error, preserve the damaged file,
-  validate and restore a backup, and verify recovery.
-- `docs/m8/SAMPLE_LOGS.jsonl` contains actual standard error from two CLI
-  runs against disposable data. The first two lines trace a successful
-  `create`. The next two trace a `list` failure on malformed JSON. Match
-  records by `operation_id`.
+The AI identified that `app.main()` had multiple responsibilities. It
+parsed arguments, dispatched commands, accessed the repository, handled
+errors, and formatted output.
 
-The code diff is available in Git with `git show HEAD -- app.py test_app.py`
-when the M8 commit is checked out.
+The AI recommended extracting the create and list behavior into separate
+command-handler functions while leaving `main()` as a small coordinator.
+
+## Changes Accepted
+
+- Added `handle_create_command()`.
+- Added `handle_list_command()`.
+- Simplified `main()` to dispatch commands.
+- Did not modify `test_app.py`.
+- Preserved before-and-after test and coverage output.
+- Recorded SHA-256 hashes proving the test file remained unchanged.
+- Added a written refactor note and saved the complete diff.
+
+## Diff Summary
+
+- Refactored `app.py`.
+- Added `docs/m7/M7_REFACTOR_DIFF.txt`.
+- Added `docs/m7/M7_BEFORE_TEST_OUTPUT.txt`.
+- Added `docs/m7/M7_AFTER_TEST_OUTPUT.txt`.
+- Added before-and-after test-file hashes.
+- Added `docs/m7/M7_REFACTOR_NOTE.md`.
+- Updated `AI_LOG.md`.
 
 ## Verification
 
-The Python build check passed. Pytest passed all 19 tests with 99 percent
-total coverage. The evidence capture confirmed exit code 0 for `create`,
-exit code 1 for `list` on malformed JSON, and no modification to the
-damaged input.
+The same 17 tests passed before and after the refactor. The test-file
+hashes matched, confirming that the test suite was unchanged. Application
+behavior and command-line output were preserved.
